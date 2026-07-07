@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢方体質チェック - 気・血・水からみるあなたのタイプ</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --text: #3a3532;
+    --sub: #8a7f76;
+    --accent: #4a5d9e;
+    --accent-dark: #37477e;
+    --accent-light: #eaedf7;
+    --border: #e4ded4;
+    --kikyo: #c9a227;
+    --kitai: #5e9e6f;
+    --kekkyo: #c4636f;
+    --oketsu: #8d5fa8;
+    --suitai: #4f97c4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: linear-gradient(160deg, #f2ede2 0%, #f7f5f0 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 48px;
+  }
+  .app { width: 100%; max-width: 560px; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 1.5rem; color: var(--accent-dark); letter-spacing: 0.05em; }
+  header p { font-size: 0.82rem; color: var(--sub); margin-top: 6px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(80, 70, 50, 0.08);
+    padding: 28px 24px;
+  }
+
+  /* progress bar */
+  .progress-wrap { margin-bottom: 22px; display: none; }
+  .progress-label { font-size: 0.78rem; color: var(--sub); margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 0.35s ease; }
+
+  /* start screen */
+  .start h2 { font-size: 1.15rem; margin-bottom: 14px; color: var(--accent-dark); }
+  .start p { font-size: 0.92rem; line-height: 1.8; margin-bottom: 12px; }
+  .type-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .type-chip {
+    font-size: 0.8rem; font-weight: bold; color: #fff;
+    border-radius: 14px; padding: 5px 12px;
+  }
+  .notice {
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--accent-dark);
+    margin: 16px 0;
+  }
+
+  /* question */
+  .q-number { font-size: 0.8rem; color: var(--accent); font-weight: bold; margin-bottom: 8px; }
+  .q-text { font-size: 1.08rem; font-weight: bold; line-height: 1.7; margin-bottom: 18px; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: block; width: 100%;
+    text-align: left;
+    background: #fbfaf7;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .opt:hover { border-color: var(--accent); background: var(--accent-light); }
+  .opt:active { transform: scale(0.98); }
+  .opt.selected { border-color: var(--accent); background: var(--accent-light); font-weight: bold; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; }
+  .btn {
+    border: none; border-radius: 24px;
+    padding: 12px 28px;
+    font-size: 0.95rem; font-family: inherit; font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: none; color: var(--sub); padding: 12px 16px; }
+  .btn-ghost:hover { color: var(--accent-dark); }
+  .btn-big { width: 100%; padding: 15px; font-size: 1.05rem; }
+
+  /* result */
+  .result h2 { font-size: 1.05rem; color: var(--sub); text-align: center; margin-bottom: 4px; font-weight: normal; }
+  .main-type { text-align: center; font-size: 1.7rem; font-weight: bold; margin-bottom: 2px; }
+  .main-type-sub { text-align: center; font-size: 0.9rem; color: var(--sub); margin-bottom: 20px; }
+
+  .bars { margin-bottom: 24px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .bar-name { width: 4.2em; font-size: 0.85rem; font-weight: bold; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 18px; background: #f0ece3; border-radius: 9px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; border-radius: 9px; transition: width 0.7s ease; }
+  .bar-score { width: 3em; font-size: 0.8rem; color: var(--sub); flex-shrink: 0; }
+
+  .type-card {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .type-card.main-card { border-width: 2px; }
+  .type-card h3 { font-size: 1.05rem; margin-bottom: 2px; }
+  .type-card .yomi { font-size: 0.78rem; color: var(--sub); margin-bottom: 10px; }
+  .type-card .t-desc { font-size: 0.9rem; line-height: 1.85; margin-bottom: 12px; }
+  .type-card h4 {
+    font-size: 0.82rem; margin: 12px 0 6px;
+    padding-left: 8px; border-left: 4px solid currentColor;
+  }
+  .type-card ul { list-style: none; }
+  .type-card li {
+    font-size: 0.86rem; line-height: 1.7;
+    padding: 3px 0 3px 22px; position: relative;
+  }
+  .type-card li::before { content: "✔"; position: absolute; left: 2px; }
+  .type-card .foods { font-size: 0.86rem; line-height: 1.8; background: #faf8f3; border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+
+  .disclaimer {
+    font-size: 0.75rem; color: var(--sub); line-height: 1.7;
+    background: #f6f3ea; border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 20px;
+  }
+  footer { text-align: center; margin-top: 18px; font-size: 0.72rem; color: var(--sub); line-height: 1.6; }
+  .hidden { display: none !important; }
+  .fade-in { animation: fade 0.3s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>漢方体質チェック</h1>
+    <p>漢方の「気・血・水」の考え方をもとに、<br>いまのあなたの体質タイプをセルフチェックします</p>
+  </header>
+
+  <div class="card">
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label" id="progressLabel"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- スタート画面 -->
+    <div id="startScreen" class="start fade-in">
+      <h2>約3分でできる 20問のチェック</h2>
+      <p>漢方では、体をめぐる「気（エネルギー）」「血（栄養）」「水（うるおい）」のバランスから体質を捉えます。20の質問に答えると、次の5タイプのうち、いまのあなたに近い傾向がわかります。</p>
+      <div class="type-chips" id="typeChips"></div>
+      <p>体質は固定されたものではなく、季節や生活によって変わります。「いまの状態」を知る目安としてお使いください。</p>
+      <div class="notice">
+        ※ このチェックは医療的な診断を行うものではありません。漢方の考え方にもとづく生活養生のヒントとしてご利用ください。気になる症状が続く場合は、医療機関や漢方専門の薬剤師・医師にご相談ください。
+      </div>
+      <button class="btn btn-primary btn-big" onclick="startQuiz()">チェックをはじめる</button>
+    </div>
+
+    <!-- 質問画面 -->
+    <div id="questionScreen" class="hidden">
+      <div class="q-number" id="qNumber"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="qBody"></div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="backBtn" onclick="goBack()">← もどる</button>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="resultScreen" class="result hidden">
+      <h2>あなたの体質タイプ</h2>
+      <div class="main-type" id="mainType"></div>
+      <div class="main-type-sub" id="mainTypeSub"></div>
+      <div class="bars" id="bars"></div>
+      <div id="typeCards"></div>
+      <div class="disclaimer">
+        ※ この結果は漢方の考え方にもとづく「傾向の目安」であり、医療的な診断ではありません。複数のタイプが重なることも多く、体調や季節によっても変化します。症状が強い場合や長く続く場合は、医療機関にご相談ください。
+      </div>
+      <button class="btn btn-primary btn-big" onclick="restart()">もう一度チェックする</button>
+    </div>
+  </div>
+
+  <footer>参考：漢方（中医学）の「気・血・水」の考え方をもとにした簡易セルフチェックです。<br>姉妹アプリ「アーユルヴェーダ体質判定」とあわせてお楽しみください。</footer>
+</div>
+
+<script>
+"use strict";
+
+// ---- 体質タイプ定義 ----
+const types = {
+  kikyo: {
+    name: "気虚", yomi: "ききょ", label: "エネルギー不足タイプ", color: "var(--kikyo)", colorRaw: "#c9a227",
+    desc: "体を動かす基本のエネルギー「気」が不足ぎみの状態です。疲れやすい、かぜをひきやすい、胃腸が弱い、といったサインが出やすいタイプ。がんばり続けるより、まず「補うこと・休むこと」が養生の基本になります。",
+    advice: [
+      "睡眠を最優先に。夜ふかしを避け、休日も寝だめより「毎日同じリズム」を意識しましょう",
+      "冷たいもの・生ものを控えて、温かく消化のよい食事を。よく噛んで食べると胃腸の負担が減ります",
+      "激しい運動より、散歩やストレッチなど「疲れを残さない運動」が向いています",
+    ],
+    foods: "米・もち米、いも類、豆類、きのこ、かぼちゃ、鶏肉、うなぎ、なつめ など「気を補う」食材",
+  },
+  kitai: {
+    name: "気滞", yomi: "きたい", label: "ストレス滞りタイプ", color: "var(--kitai)", colorRaw: "#5e9e6f",
+    desc: "「気」のめぐりが滞っている状態です。ストレスの影響を受けやすく、のどのつかえ感、おなかの張り、ため息、気分の波などが出やすいタイプ。滞ったものを「流す・発散する」ことが養生のポイントです。",
+    advice: [
+      "香りの力を活用しましょう。柑橘類やハーブティー、アロマなど「良い香り」は気をめぐらせます",
+      "深呼吸・ストレッチ・軽い運動で体を動かすと、気分の滞りも一緒に流れます",
+      "がまんをためこまないこと。人と話す、書き出すなど、自分なりの発散方法を持ちましょう",
+    ],
+    foods: "みかん・ゆずなどの柑橘類、しそ、みつば、セロリ、ミント、ジャスミン茶 など「香りで気をめぐらせる」食材",
+  },
+  kekkyo: {
+    name: "血虚", yomi: "けっきょ", label: "栄養不足タイプ", color: "var(--kekkyo)", colorRaw: "#c4636f",
+    desc: "全身にうるおいと栄養を運ぶ「血」が不足ぎみの状態です。肌や髪の乾燥、目の疲れ、立ちくらみ、眠りの浅さなどが出やすいタイプ。「血を養う食事と休息」が養生の基本です。",
+    advice: [
+      "漢方では「血は夜つくられる」と考えます。0時前の就寝を心がけましょう",
+      "無理なダイエットや欠食は血虚を悪化させます。3食きちんと、たんぱく質をしっかりと",
+      "目の使いすぎは血を消耗します。スマホ・パソコン作業は意識して休憩をはさみましょう",
+    ],
+    foods: "赤身の肉、レバー、卵、黒ごま、ほうれん草、にんじん、黒豆、なつめ、クコの実 など「血を補う」食材",
+  },
+  oketsu: {
+    name: "瘀血", yomi: "おけつ", label: "血行滞りタイプ", color: "var(--oketsu)", colorRaw: "#8d5fa8",
+    desc: "「血」のめぐりが滞っている状態です。慢性的な肩こりや頭痛、目の下のクマ、シミ・くすみ、冷えのぼせなどが出やすいタイプ。「温めて、動かして、めぐらせる」ことが養生のポイントです。",
+    advice: [
+      "体を冷やさないこと。シャワーだけで済ませず、湯船につかって温まりましょう",
+      "同じ姿勢を続けないこと。1時間に1回は立ち上がって肩や首を回しましょう",
+      "脂っこいもの・甘いものの取りすぎは血のめぐりをさらに悪くします。腹八分目を意識して",
+    ],
+    foods: "青魚（さば・いわし）、玉ねぎ、らっきょう、納豆、黒きくらげ、シナモン、紅花茶 など「血をめぐらせる」食材",
+  },
+  suitai: {
+    name: "水滞", yomi: "すいたい", label: "水はけ低下タイプ", color: "var(--suitai)", colorRaw: "#4f97c4",
+    desc: "水分代謝が滞り、余分な「水」が体にたまりやすい状態です。むくみ、体の重だるさ、天気が崩れる前の頭痛やめまいなどが出やすいタイプ。「余分な水を出し、ためない」ことが養生のポイントです。",
+    advice: [
+      "冷たい飲み物のがぶ飲みを避け、水分は常温以上のものを少しずつとりましょう",
+      "軽い運動や湯船・サウナなどで「汗をかく習慣」をつくると、水はけがよくなります",
+      "雨の日や低気圧の前に不調が出る人は、その日は予定をゆるめにして早めに休むのがおすすめ",
+    ],
+    foods: "小豆、はと麦（はと麦茶）、とうもろこし、冬瓜、きゅうり、海藻、しょうが など「水はけをよくする」食材",
+  },
+};
+
+// ---- 質問定義（5タイプ × 4問を順番に混ぜて出題） ----
+const questions = [
+  { type: "kikyo",  text: "疲れやすく、体がだるいと感じることが多い" },
+  { type: "kitai",  text: "気がつくと、ため息をついていることが多い" },
+  { type: "kekkyo", text: "顔色が青白い、つやがない、と言われることがある" },
+  { type: "oketsu", text: "肩こりや頭痛が慢性的にある" },
+  { type: "suitai", text: "夕方になると足がむくむ（靴がきつい、靴下の跡が残る）" },
+  { type: "kikyo",  text: "かぜをひきやすく、ひくと治りにくい" },
+  { type: "kitai",  text: "のどに何かつかえたような感じがすることがある" },
+  { type: "kekkyo", text: "髪がパサつき抜けやすい、爪が割れやすい" },
+  { type: "oketsu", text: "目の下にクマができやすい、シミ・くすみが気になる" },
+  { type: "suitai", text: "雨の日や天気が崩れる前に、頭痛・めまい・だるさが出やすい" },
+  { type: "kikyo",  text: "食後に強い眠気がくる、胃もたれしやすい" },
+  { type: "kitai",  text: "おなかや脇腹が張りやすい、ガスがたまりやすい" },
+  { type: "kekkyo", text: "目が疲れやすく、かすんだり、しょぼしょぼしたりする" },
+  { type: "oketsu", text: "ぶつけた覚えがないのに、あざ（内出血）ができやすい" },
+  { type: "suitai", text: "体が重だるく、朝起きても頭が重い感じがする" },
+  { type: "kikyo",  text: "声が小さい、話すのがおっくうだと感じることがある" },
+  { type: "kitai",  text: "気分の波があり、イライラと落ち込みをくり返しやすい" },
+  { type: "kekkyo", text: "立ちくらみや、めまいをおこしやすい" },
+  { type: "oketsu", text: "手足は冷えるのに、顔はほてることがある" },
+  { type: "suitai", text: "軟便・下痢になりやすい、胃の中がぽちゃぽちゃする感じがある" },
+];
+
+const choices = [
+  { label: "よくあてはまる", score: 2 },
+  { label: "ときどきあてはまる", score: 1 },
+  { label: "あてはまらない", score: 0 },
+];
+
+const MAX_PER_TYPE = 8; // 4問 × 2点
+
+// ---- 状態 ----
+let current = 0;
+const answers = []; // index -> score
+
+const $ = (id) => document.getElementById(id);
+
+// スタート画面のタイプ一覧チップ
+(function renderChips() {
+  const wrap = $("typeChips");
+  Object.values(types).forEach((t) => {
+    const chip = document.createElement("span");
+    chip.className = "type-chip";
+    chip.style.background = t.colorRaw;
+    chip.textContent = `${t.name}（${t.yomi}）`;
+    wrap.appendChild(chip);
+  });
+})();
+
+function startQuiz() {
+  current = 0;
+  answers.length = 0;
+  showQuestion();
+  $("startScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("questionScreen").classList.remove("hidden");
+  $("progressWrap").style.display = "block";
+}
+
+function showQuestion() {
+  const q = questions[current];
+  $("qNumber").textContent = `質問 ${current + 1} / ${questions.length}`;
+  $("qText").textContent = q.text;
+  $("progressLabel").textContent = `質問 ${current + 1} / ${questions.length}`;
+  $("progressFill").style.width = `${(current / questions.length) * 100}%`;
+  $("backBtn").style.visibility = current === 0 ? "hidden" : "visible";
+
+  const body = $("qBody");
+  body.innerHTML = "";
+  body.classList.remove("fade-in");
+  void body.offsetWidth;
+  body.classList.add("fade-in");
+
+  const wrap = document.createElement("div");
+  wrap.className = "options";
+  choices.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.textContent = opt.label;
+    if (answers[current] === opt.score) btn.classList.add("selected");
+    btn.onclick = () => {
+      answers[current] = opt.score;
+      wrap.querySelectorAll(".opt").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      setTimeout(goNext, 180);
+    };
+    wrap.appendChild(btn);
+  });
+  body.appendChild(wrap);
+}
+
+function goNext() {
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function goBack() {
+  if (current > 0) {
+    current--;
+    showQuestion();
+  }
+}
+
+function restart() {
+  answers.length = 0;
+  $("resultScreen").classList.add("hidden");
+  $("questionScreen").classList.add("hidden");
+  $("progressWrap").style.display = "none";
+  $("startScreen").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---- 結果表示 ----
+function showResult() {
+  $("progressFill").style.width = "100%";
+  $("progressLabel").textContent = "チェック完了！";
+
+  // タイプごとに集計
+  const scores = {};
+  Object.keys(types).forEach((k) => (scores[k] = 0));
+  questions.forEach((q, i) => (scores[q.type] += answers[i] || 0));
+
+  const sorted = Object.keys(types).sort((a, b) => scores[b] - scores[a]);
+  const max = scores[sorted[0]];
+
+  // メインタイプの表示
+  const mainKeys = sorted.filter((k) => scores[k] === max);
+  const nearKeys = sorted.filter((k) => scores[k] < max && scores[k] >= max - 1 && scores[k] >= 3);
+
+  if (max <= 2) {
+    $("mainType").textContent = "バランスタイプ";
+    $("mainType").style.color = "var(--accent-dark)";
+    $("mainTypeSub").textContent = "気・血・水のバランスがおおむね取れている状態です";
+  } else {
+    const mainNames = mainKeys.map((k) => `${types[k].name}タイプ`).join(" ＋ ");
+    $("mainType").textContent = mainNames;
+    $("mainType").style.color = types[mainKeys[0]].colorRaw;
+    $("mainTypeSub").textContent =
+      mainKeys.length > 1
+        ? "複数のタイプが同じ強さで出ている「複合タイプ」です"
+        : `${types[mainKeys[0]].label}の傾向がいちばん強く出ています`;
+  }
+
+  // バーグラフ
+  const bars = $("bars");
+  bars.innerHTML = "";
+  sorted.forEach((k) => {
+    const t = types[k];
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <span class="bar-name" style="color:${t.colorRaw}">${t.name}</span>
+      <div class="bar-track"><div class="bar-fill" style="background:${t.colorRaw}"></div></div>
+      <span class="bar-score">${scores[k]} / ${MAX_PER_TYPE}</span>`;
+    bars.appendChild(row);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        row.querySelector(".bar-fill").style.width = `${(scores[k] / MAX_PER_TYPE) * 100}%`;
+      }, 60);
+    });
+  });
+
+  // タイプ解説カード（メイン＋僅差のタイプ、最大3枚）
+  const cardKeys = max <= 2 ? [] : [...mainKeys, ...nearKeys].slice(0, 3);
+  const cards = $("typeCards");
+  cards.innerHTML = "";
+
+  if (max <= 2) {
+    const div = document.createElement("div");
+    div.className = "type-card";
+    div.style.borderColor = "var(--accent)";
+    div.innerHTML = `
+      <h3 style="color:var(--accent-dark)">おだやかな状態です</h3>
+      <div class="t-desc">どのタイプにも強い偏りが見られませんでした。漢方でいう「気・血・水」がバランスよくめぐっている状態です。今の生活リズム（睡眠・食事・運動）をぜひキープしてください。季節の変わり目に体調が変わったら、また試してみてください。</div>`;
+    cards.appendChild(div);
+  } else {
+    cardKeys.forEach((k, idx) => {
+      const t = types[k];
+      const isMain = scores[k] === max;
+      const div = document.createElement("div");
+      div.className = "type-card" + (isMain ? " main-card" : "");
+      div.style.borderColor = t.colorRaw;
+      div.innerHTML = `
+        <h3 style="color:${t.colorRaw}">${isMain ? "" : "僅差の傾向："}${t.name}タイプ — ${t.label}</h3>
+        <div class="yomi">${t.name}（${t.yomi}）</div>
+        <div class="t-desc">${t.desc}</div>
+        <h4 style="color:${t.colorRaw}">おすすめの養生</h4>
+        <ul>${t.advice.map((a) => `<li>${a}</li>`).join("")}</ul>
+        <h4 style="color:${t.colorRaw}">おすすめの食材</h4>
+        <div class="foods">${t.foods}</div>`;
+      cards.appendChild(div);
+    });
+  }
+
+  $("questionScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+  $("resultScreen").classList.add("fade-in");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>
